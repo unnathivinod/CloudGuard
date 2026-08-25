@@ -1,0 +1,25 @@
+{
+  "tracked_apps": ["Windows Hyper-V",
+    "Docker",
+    "Apache Tomcat",
+    "Apache HTTP Server",
+    "Oracle Weblogic",
+  "Chrome"],
+  "email": {
+    "smtp_host": "smtp.gmail.com",
+    "smtp_port": 587,
+    "username": "",
+    "password": "",
+    "from": "",
+    "to": ""
+  },
+  "target_date":{
+    "from":"",
+    "to":""
+  },
+
+  "login": {
+    "username": "admin",
+    "password": "admin123"
+  }
+}

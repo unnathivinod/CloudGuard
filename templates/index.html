@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CVE Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .cve {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    a { color: #1a0dab; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <h1>CVE Dashboard</h1>
+  <div style="text-align: right;">
+  <form action="/logout" method="get" style="display:inline;">
+    <button type="submit">🔒 Logout</button>
+  </form>
+</div>
+  <label>Select Application:
+    <select id="app-select" onchange="loadCVEs()">
+      {% for app in apps %}
+        <option value="{{ app }}">{{ app }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button onclick="window.print()">🖨 Print</button>
+
+  <div id="results"></div>
+
+  <script>
+    function getSeverity(cve) {
+      try {
+        return cve.metrics.cvssMetricV31[0].cvssData.baseSeverity;
+      } catch {
+        return "Unknown";
+      }
+    }
+
+    async function loadCVEs() {
+      const app = document.getElementById("app-select").value;
+      const res = await fetch(`/api/cves?app=${app}`);
+      const data = await res.json();
+
+      const container = document.getElementById("results");
+      container.innerHTML = "";
+
+      if (!data.vulnerabilities.length) {
+        container.innerHTML = "<p>No CVEs found.</p>";
+        return;
+      }
+
+      data.vulnerabilities.forEach(v => {
+        const cve = v.cve;
+        const link = `https://nvd.nist.gov/vuln/detail/${cve.id}`;
+        const severity = getSeverity(cve);
+
+        const div = document.createElement("div");
+        div.className = "cve";
+        div.innerHTML = `
+          <h3><a href="${link}" target="_blank">${cve.id}</a></h3>
+          <p><strong>Published:</strong> ${cve.published}</p>
+          <p><strong>Severity:</strong> ${severity}</p>
+          <p>${cve.descriptions[0].value}</p>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    window.onload = loadCVEs;
+  </script>
+</body>
+</html>
